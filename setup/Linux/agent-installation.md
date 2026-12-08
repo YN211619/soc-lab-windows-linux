@@ -85,7 +85,7 @@ Command executed:
 ```bash
 sudo env \
   WAZUH_MANAGER="192.168.64.6" \
-  WAZUH_REGISTRATION_SERVER=‘192.168.64.6’ \
+  WAZUH_REGISTRATION_SERVER="192.168.64.6" \
   WAZUH_AGENT_NAME="ubuntu-linux-arm64" \
   apt-get install -y wazuh-agent=4.14.9-1
 ```
