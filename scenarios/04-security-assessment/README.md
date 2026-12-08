@@ -1,195 +1,195 @@
-# Szenario 04 – Security Configuration Assessment (SCA)
+# Scenario 04 – Security Configuration Assessment (SCA)
 
-**Zeitraum:** 19. November 2026
+**Date:** 19 November 2026
 **Wazuh:** 4.14.9
-**Status:** Durchgeführt mit einer dokumentierten technischen Ausnahme unter Ubuntu (`35509`)
+**Status:** Completed with one documented technical exception on Ubuntu (`35509`)
 
-## 1. Ziel
+## 1. Objective
 
-Bewertung der Sicherheitskonfiguration von Windows- und Ubuntu-Endpunkten mithilfe des Wazuh-Moduls „Security Configuration Assessment“ (SCA), Korrektur einer gezielten Auswahl von CIS-Kontrollen sowie Vergleich der Ergebnisse vor und nach der Behebung.
+To assess the security configuration of Windows and Ubuntu endpoints using Wazuh’s Security Configuration Assessment (SCA) module, remediate a targeted set of CIS controls, and then compare the results before and after remediation.
 
-Die SCA-Ergebnisse sind Kontrollen zur Einhaltung einer Referenzrichtlinie. Sie stellen für sich genommen weder einen absoluten Maßstab für das Sicherheitsniveau noch einen Nachweis für eine Ausnutzung dar.
+SCA results represent compliance checks against a baseline policy. They do not, on their own, constitute an absolute measure of security levels or evidence of exploitation.
 
-## 2. Umgebung und bewertete Richtlinien
+## 2. Environment and policies assessed
 
-| Element | Ubuntu | Windows |
+| Item | Ubuntu | Windows |
 |---|---|---|
 | Agent | `ubuntu-linux-arm64` (ID `002`) | `windows11-arm64` (ID `001`) |
-| IP-Adresse | `192.168.64.4` | `192.168.64.5` |
+| IP address | `192.168.64.4` | `192.168.64.5` |
 | System | Ubuntu 24.04 LTS ARM64 | Windows 11 Pro ARM64 |
-| SCA-Richtlinie | CIS Ubuntu 24.04 LTS Benchmark v1.0.0 | CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0 |
-| Letzter Referenzscan | 19.11.2026 15:48:32 | 19.11.2026 15:02:26 |
+| SCA Policy | CIS Ubuntu 24.04 LTS Benchmark v1.0.0 | CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0 |
+| Last benchmark scan | 19/11/2026 15:48:32 | 19/11/2026 15:02:26 |
 
-**Einschränkung beim Vergleich:** Die beiden Endpunkte verwenden unterschiedliche Benchmarks. Zudem ist der installierte Windows-Benchmark auf die Enterprise-Edition ausgerichtet, während der Endpunkt im Labor Windows 11 Pro nutzt. Die Prozentangaben sind daher nützlich, um die Entwicklung jedes Endpunkts im Vergleich zu seiner eigenen Baseline zu verfolgen, ermöglichen jedoch keinen direkten Vergleich zwischen Windows und Ubuntu.
+**Comparison limitation:** the two endpoints use different benchmarks. Furthermore, the installed Windows benchmark is designed for the Enterprise edition, whilst the laboratory endpoint uses Windows 11 Pro. The percentages are therefore useful for tracking the progress of each endpoint relative to its own baseline, but do not allow for a direct comparison between Windows and Ubuntu.
 
-## 3. Ergebnisse vorher und nachher
+## 3. Before and after results
 
-Die „Passed“-Prozentsätze werden auf der Grundlage der relevanten Prüfungen (`Passed + Failed`) berechnet, wobei `Not applicable` nicht berücksichtigt wird.
+The ‘Passed’ percentages are calculated based on the applicable checks (`Passed + Failed`), excluding `Not applicable`.
 
 ### Ubuntu 24.04 LTS
 
-| Indikator | Vorher | Nachher | Veränderung |
+| Metric | Before | After | Change |
 |---|---:|---:|---:|
-| Bestanden | 108 | 110 | +2 |
-| Nicht bestanden | 137 | 135 | -2 |
-| Nicht zutreffend | 34 | 34 | 0 |
-| Anwendbare Prüfungen | 245 | 245 | 0 |
-| Bestehensquote | 44,1 % | 44,9 % | +0,8 Prozentpunkte |
+| Passed | 108 | 110 | +2 |
+| Failed | 137 | 135 | -2 |
+| Not applicable | 34 | 34 | 0 |
+| Applicable checks | 245 | 245 | 0 |
+| Pass rate | 44.1% | 44.9% | +0.8 percentage points |
 
 ### Windows 11 Pro
 
-| Indikator | Vorher | Nachher | Veränderung |
+| Metric | Before | After | Change |
 |---|---:|---:|---:|
-| Bestanden | 114 | 120 | +6 |
-| Nicht bestanden | 358 | 352 | -6 |
-| Nicht zutreffend | 10 | 10 | 0 |
-| Anwendbare Prüfungen | 472 | 472 | 0 |
-| „Bestanden“-Quote | 24,2 % | 25,4 % | +1,3 Prozentpunkte |
+| Passed | 114 | 120 | +6 |
+| Failed | 358 | 352 | -6 |
+| Not applicable | 10 | 10 | 0 |
+| Applicable checks | 472 | 472 | 0 |
+| Pass rate | 24.2% | 25.4% | +1.3 percentage points |
 
-**Ergebnis der Messung:** Acht zusätzliche Prüfungen sind in den erfassten Ergebnissen von „Nicht bestanden“ auf „Bestanden“ gewechselt: sechs unter Windows und zwei unter Ubuntu. Die Gesamtzahlen für „Nicht anwendbar“ blieben unverändert.
+**Results:** eight additional checks have changed from ‘Failed’ to ‘Passed’ in the monitored results: six on Windows and two on Ubuntu. The ‘Not applicable’ totals remained unchanged.
 
-## 4. Korrekturmaßnahmen unter Windows
+## 4. Windows Remedial Actions
 
-Der Windows-Endpunkt ist ein eigenständiger Rechner (nicht in einer Domäne oder Arbeitsgruppe `WORKGROUP` eingebunden). Die Einstellungen wurden lokal angepasst.
+The Windows endpoint is a standalone machine (not joined to a domain or `WORKGROUP` workgroup). The settings were adjusted locally.
 
-### Passwortrichtlinie
+### Password policy
 
-Verwendeter Befehl:
+Command used:
 
 ```powershell
 net accounts /uniquepw:24 /minpwage:1 /minpwlen:14
 ```
 
-Mit `net accounts` überprüfte Ergebnisse:
+Results verified using `net accounts`:
 
-| Einstellung | Wert nach Korrektur |
+| Setting | Value after remediation |
 |---|---:|
-| Passwortverlauf | 24 |
-| Mindestgültigkeitsdauer des Passworts | 1 Tag |
-| Mindestlänge | 14 Zeichen |
+| Password history | 24 |
+| Minimum password age | 1 day |
+| Minimum length | 14 characters |
 
-### Richtlinie zur Kontosperrung
+### Account lockout policy
 
-Verwendeter Befehl:
+Command used:
 
 ```powershell
 net accounts /lockoutthreshold:5 /lockoutduration:15 /lockoutwindow:10
 ```
 
-Mit `net accounts` überprüfte Ergebnisse:
+Results verified with `net accounts`:
 
-| Einstellung | Wert nach Korrektur |
+| Setting | Value after remediation |
 |---|---:|
-| Sperrschwelle | 5 Versuche |
-| Sperrdauer | 15 Minuten |
-| Beobachtungsfenster | 10 Minuten |
+| Lockout threshold | 5 attempts |
+| Lockout duration | 15 minutes |
+| Watch window | 10 minutes |
 
-Die Einstellung **„Relax minimum password length limits“** wurde ebenfalls in `secpol.msc` unter `Account Policies > Password Policy` aktiviert.
+The **Relax minimum password length limits** setting has also been enabled in `secpol.msc` under `Account Policies > Password Policy`.
 
-### Bestätigte Windows-Prüfungen
+### Validated Windows checks
 
-| Prüf-ID | Prüfung | Ergebnis nach Behebung |
+| Check ID | Check | Result after remediation |
 |---|---|---|
-| `26000` | Passwortverlauf erzwingen – 24 Passwörter oder mehr | Bestanden |
-| `26002` | Mindestgültigkeitsdauer des Passworts – 1 Tag oder mehr | Bestanden |
-| `26003` | Mindestlänge des Passworts – 14 Zeichen oder mehr | Bestanden |
-| `26004` | Lockerung der Mindestlänge für Passwörter | Bestanden |
-| `26005` | Dauer der Kontosperrung – 15 Minuten oder mehr | Bestanden |
-| `26006` | Schwellenwert für Kontosperrung – 5 oder weniger Versuche, jedoch nicht 0 | Bestanden |
+| `26000` | Enforce password history – 24 passwords or more | Passed |
+| `26002` | Minimum password age – 1 day or more | Passed |
+| `26003` | Minimum password length – 14 characters or more | Passed |
+| `26004` | Relax minimum password length limits | Passed |
+| `26005` | Account lockout duration – 15 minutes or more | Passed |
+| `26006` | Account lockout threshold – 5 or fewer attempts, but not 0 | Passed |
 
-**Betriebshinweis:** Die Schwelle von fünf Versuchen kann zu versehentlichen Sperrungen führen oder missbraucht werden, um einen lokalen Denial-of-Service-Angriff auszulösen. Die Dauer und das Zeitfenster wurden auf 15 bzw. 10 Minuten festgelegt. Diese Einstellungen sollten an die Nutzungsanforderungen des Rechners angepasst werden.
+**Operational precaution:** the five-attempt lockout threshold may result in accidental lockouts or be exploited to cause a local denial of service. The duration and time window have been set to 15 and 10 minutes respectively. These settings should be adjusted to suit the machine’s intended use.
 
-## 5. Ubuntu-Behebungsmaßnahmen
+## 5. Ubuntu Workarounds
 
-### Checks `35510` und `35511` – Separate Einbindung und Option `nodev` für `/tmp`
+### Checks `35510` and `35511` – Separate mount and the `nodev` option on `/tmp`
 
-Ausgangssituation: `/tmp` befand sich auf dem ext4-Root-Dateisystem und war kein eigenständiger Einhängepunkt. Da der verfügbare Speicher und der Swap-Speicher zum Zeitpunkt der Diagnose fast vollständig belegt waren, kam `tmpfs` nicht in Frage.
+Initial finding: `/tmp` was located on the ext4 root filesystem and was not a separate mount point. As available memory and swap space were almost entirely exhausted at the time of diagnosis, `tmpfs` was not considered.
 
-Die LVM-Volumengruppe `ubuntu-vg` verfügte über 30,47 GiB freien Speicherplatz. Daher wurde ein dediziertes logisches Volume mit 2 GiB auf Festplattenspeicher angelegt.
+The LVM volume group `ubuntu-vg` had 30.47 GiB free. A dedicated 2 GiB logical volume was therefore created on disk storage.
 
-Wichtigste Befehle:
+Key commands:
 
 ```bash
 sudo lvcreate -L 2G -n tmp-lv ubuntu-vg
 sudo mkfs.ext4 -L tmp /dev/ubuntu-vg/tmp-lv
 ```
 
-UUID des Volumes:
+Volume UUID:
 
 ```text
 4f9225d6-6ecc-4af0-af17-9a9bf33e9075
 ```
 
-Eintrag in `/etc/fstab` hinzugefügt:
+Entry added to `/etc/fstab`:
 
 ```fstab
 UUID=4f9225d6-6ecc-4af0-af17-9a9bf33e9075 /tmp ext4 defaults,nodev,relatime 0 2
 ```
 
-Nach dem Neustart haben die Überprüfungen Folgendes bestätigt:
+After rebooting, checks confirmed:
 
-- Quelle: `/dev/mapper/ubuntu--vg-tmp--lv`;
-- Einhängepunkt: `/tmp`;
-- Dateisystem: `ext4`;
-- Einhängoption: `nodev`;
-- Berechtigungen: `1777`, Eigentümer `root:root`;
-- Wazuh-Agent: `aktiv`.
+- Source: `/dev/mapper/ubuntu--vg-tmp--lv`;
+- Mount point: `/tmp`;
+- Type: `ext4`;
+- Mount option: `nodev`;
+- Permissions: `1777`, owner `root:root`;
+- Wazuh agent: `active`.
 
-SCA-Ergebnis:
+SCA result:
 
-| Check-ID | Prüfung | Ergebnis nach Behebung |
+| Check ID | Check | Result after remediation |
 |---|---|---|
-| `35510` | Sicherstellen, dass `/tmp` eine separate Partition ist | Bestanden |
-| `35511` | Sicherstellen, dass die Option `nodev` für die `/tmp`-Partition gesetzt ist | Bestanden |
+| `35510` | Ensure `/tmp` is a separate partition | Passed |
+| `35511` | Ensure `nodev` option is set on `/tmp` partition | Passed |
 
-### Check `35509` – Nicht verwendete Dateisystemmodule
+### Check `35509` – Unused file system modules
 
-Die Diagnose bezog sich auf die Module `afs`, `ceph`, `cifs`, `exfat`, `ext`, `fat`, `fscache`, `fuse`, `gfs2`, `nfs_common`, `nfsd` und `smbfs_common`.
+The diagnostic covered the `afs`, `ceph`, `cifs`, `exfat`, `ext`, `fat`, `fscache`, `fuse`, `gfs2`, `nfs_common`, `nfsd` and `smbfs_common` modules.
 
-Festgestellte Ergebnisse:
+Findings:
 
-- Keines der untersuchten Module war zum Zeitpunkt der Diagnose geladen.
-- `fat` und `fuse` wurden als in den Kernel integriert (`builtin`) angezeigt.
-- `ext`, `fscache`, `nfs_common` und `smbfs_common` waren unter diesen Modulnamen im verwendeten Kernel nicht verfügbar.
-- `afs`, `ceph`, `cifs`, `exfat`, `gfs2` und `nfsd` standen zum Laden über `modprobe` zur Verfügung, waren jedoch nicht geladen.
-- Zum Zeitpunkt der Überprüfung war kein Dateisystem der gesuchten Typen (`afs`, `ceph`, `cifs`, `exfat`, `gfs2`, `nfs`, `nfs4`) eingehängt.
+- None of the modules examined were loaded at the time of the diagnostic.
+- `fat` and `fuse` appeared as built-in (`builtin`) modules.
+- `ext`, `fscache`, `nfs_common` and `smbfs_common` were not available under these module names in the kernel being used.
+- `afs`, `ceph`, `cifs`, `exfat`, `gfs2` and `nfsd` were available for loading via `modprobe`, although they were not loaded.
+- No file systems corresponding to the types searched for (`afs`, `ceph`, `cifs`, `exfat`, `gfs2`, `nfs`, `nfs4`) were mounted at the time of the check.
 
-Die Prüfung `35509` blieb im Status **Failed**. In diesem Szenario wurde kein Modul deaktiviert oder auf die Blacklist gesetzt: Die Behebung kann Auswirkungen auf die Speichernutzung oder die Dateifreigabe haben und erfordert eine Überprüfung Modul für Modul. Die Tatsache, dass ein Modul derzeit nicht geladen ist, beweist allein noch nicht, dass es ohne Folgen deaktiviert werden kann.
+Check `35509` remained **Failed**. No modules were disabled or blacklisted during this scenario: remediation may affect storage or file-sharing usage and requires validation on a module-by-module basis. The fact that a module is not currently loaded does not, in itself, prove that it can be disabled without consequence.
 
-Dieser Punkt wird als **verbleibende Abweichung / aufgeschobene Behebung** erfasst und nicht als bestandene Prüfung oder als nachgewiesenes Fehlalarm.
+This issue is recorded as a **remaining discrepancy / deferred remediation**, and not as a successful check or a confirmed false positive.
 
-## 6. Zusammenfassung der behobenen Prüfungen
+## 6. Summary of remediated checks
 
-| Endpunkt | Prüf-ID | Endergebnis |
+| Endpoint | Check ID | Final result |
 |---|---|---|
-| Windows | `26000` | Bestanden |
-| Windows | `26002` | Bestanden |
-| Windows | `26003` | Bestanden |
-| Windows | `26004` | Bestanden |
-| Windows | `26005` | Bestanden |
-| Windows | `26006` | Bestanden |
-| Ubuntu | `35510` | Bestanden |
-| Ubuntu | `35511` | Bestanden |
-| Ubuntu | `35509` | Nicht bestanden – Behebung zurückgestellt |
+| Windows | `26000` | Passed |
+| Windows | `26002` | Passed |
+| Windows | `26003` | Passed |
+| Windows | `26004` | Passed |
+| Windows | `26005` | Passed |
+| Windows | `26006` | Passed |
+| Ubuntu | `35510` | Passed |
+| Ubuntu | `35511` | Passed |
+| Ubuntu | `35509` | Failed – remediation deferred |
 
-## 7. Einschränkungen und Vorsichtsmaßnahmen
+## 7. Limitations and precautions
 
-- Die Ergebnisse beschreiben die Einhaltung der ausgewählten SCA-Richtlinien, stellen jedoch weder eine CIS-Zertifizierung noch eine absolute Risikobewertung dar.
-- Der Windows Enterprise-Benchmark wird auf einen Windows Pro-Endpunkt angewendet; die Anwendbarkeit bestimmter Kontrollen muss im Einzelfall geprüft werden.
-- Die Korrekturmaßnahmen in diesem Szenario beschränken sich auf die oben genannten Kontrollen; die übrigen Kontrollen mit dem Status „Failed“ wurden nicht behoben.
-- Die Kontrolle `35509` bleibt offen. Eine Entscheidung über die Aufnahme in die Blacklist erfordert eine Bewertung der aktuellen und zukünftigen Nutzung der betroffenen Module sowie einen erneuten Test.
-- Die Einbindung `/tmp` basiert nun auf einem logischen Volume mit 2 GiB. Ihre Kapazität muss entsprechend den auf der VM ausgeführten Anwendungen überwacht werden.
-- Die Windows-Sperrrichtlinie kann nach fünf aufeinanderfolgenden Fehlversuchen innerhalb des festgelegten Zeitfensters zur Sperrung von Konten führen.
+- The results describe compliance with selected SCA policies; they do not constitute CIS certification or an absolute measure of risk.
+- The Windows Enterprise benchmark is applied to a Windows Pro endpoint; the applicability of certain controls must be assessed on a case-by-case basis.
+- Remedial actions for this scenario are limited to the controls identified above; other controls that failed have not been rectified.
+- Control `35509` remains open. A decision to blacklist requires an assessment of current and future uses of the modules concerned, followed by retesting.
+- The `/tmp` mount now resides on a 2 GiB logical volume. Its capacity must be monitored depending on the applications running on the VM.
+- The Windows lockout policy may result in accounts being locked out after five consecutive failed login attempts within the defined time window.
 
-## 8. Fazit
+## 8. Conclusion
 
-Das Szenario 04 – Security Configuration Assessment ermöglichte eine erste Bewertung und gezielte Korrekturmaßnahmen an beiden Endpunkten.
+Scenario 04 – Security Configuration Assessment enabled an initial assessment and targeted remediation on both endpoints.
 
-Die Endergebnisse zeigen acht zusätzliche Kontrollen im Status `Passed`: sechs unter Windows und zwei unter Ubuntu. Die beiden Ubuntu-Kontrollen bezüglich `/tmp` sind konform, nachdem ein separates logisches Volume erstellt und `nodev` aktiviert wurde.
+The final results show eight additional controls in the `Passed` state: six on Windows and two on Ubuntu. The two Ubuntu controls relating to `/tmp` are compliant following the creation of a separate logical volume and the activation of `nodev`.
 
-Die Ubuntu-Prüfung `35509` bleibt im Status „Failed“ und wurde unverändert belassen, um eine nicht bewertete Deaktivierung von Kernelmodulen zu vermeiden.
+The Ubuntu control `35509` remains in a ‘Failed’ state and has been left unchanged to avoid the unassessed deactivation of kernel modules.
 
-**Fazit:** Das Szenario ist für den festgelegten Korrekturumfang abgeschlossen, mit einer ausdrücklich dokumentierten technischen Ausnahme. Die endgültigen SCA-Zahlen lauten:
+**Conclusion:** the scenario is complete within the agreed scope of remediation, with one explicitly documented technical exception. The final SCA counters are:
 
-- **Ubuntu:** 110 bestanden, 135 nicht bestanden, 34 nicht zutreffend.
-- **Windows:** 120 bestanden, 352 nicht bestanden, 10 nicht zutreffend.
+- **Ubuntu:** 110 Passed, 135 Failed, 34 Not applicable.
+- **Windows:** 120 Passed, 352 Failed, 10 Not applicable.
